@@ -8,6 +8,12 @@ Changelog conventions:
 
 # Changelog
 
+## [1.0.8] - 2026-12-01
+
+### Fixed
+
+- Requests use your Vibe allowance again. Since December 1, 2026, Mistral bills third-party tools to the much smaller API allowance, so the gateway now marks requests sent with your Vibe key to count against the Vibe allowance.
+
 ## [1.0.7] - 2026-11-15
 
 ### Added
@@ -85,6 +91,7 @@ Changelog conventions:
 
 - First release: a small local gateway that lets any OpenAI-compatible chat app (Open WebUI, editors, scripts) use the models in your Mistral Vibe subscription. It picks up the key from the official Vibe CLI login, streams answers live, shows reasoning models' thinking separately, handles tool calls, waits politely on rate limits, can fall back to a Mistral AI Studio key, records your daily token usage and only accepts requests from your own machine unless you set a gateway key.
 
+[1.0.8]: https://github.com/Classic298/mistral-gateway/releases/tag/v1.0.8
 [1.0.7]: https://github.com/Classic298/mistral-gateway/releases/tag/v1.0.7
 [1.0.6]: https://github.com/Classic298/mistral-gateway/releases/tag/v1.0.6
 [1.0.5]: https://github.com/Classic298/mistral-gateway/releases/tag/v1.0.5

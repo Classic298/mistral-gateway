@@ -37,7 +37,7 @@ import urllib.request
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.0.7"
+VERSION = "1.0.8"
 
 LOG = logging.getLogger("mistral-gateway")
 
@@ -405,6 +405,14 @@ def normalize_completion(payload: bytes) -> bytes:
     return json.dumps(parsed).encode()
 
 
+def bill_to_vibe(body: bytes) -> bytes:
+    """Mark the request as Vibe traffic so Mistral bills it to the Vibe allowance, not the API allowance."""
+    chat_request = json.loads(body)
+    metadata = chat_request.get("metadata")
+    chat_request["metadata"] = {**(metadata if isinstance(metadata, dict) else {}), "call_source": "vibe_code"}
+    return json.dumps(chat_request).encode()
+
+
 def snap_reasoning_effort(body: bytes, detail: bytes) -> bytes | None:
     """Swap a rejected reasoning_effort for the nearest allowed level, or drop it if the model has none."""
     error_text = detail.decode(errors="replace")
@@ -479,7 +487,7 @@ class Handler(BaseHTTPRequestHandler):
         for account in POOL.accounts_for():
             try:
                 upstream = upstream_request_with_retry(
-                    url, account.key, account.name, body
+                    url, account.key, account.name, bill_to_vibe(body) if account.name == "vibe" else body
                 )
             except urllib.error.HTTPError as error:
                 try:
