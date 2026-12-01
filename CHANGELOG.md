@@ -8,6 +8,12 @@ Changelog conventions:
 
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Requests use your Vibe allowance again. Since December 1, 2026, Mistral bills third-party tools to the much smaller API allowance, so the gateway now marks requests sent with your Vibe key to count against the Vibe allowance.
+
 ## [1.0.7] - 2026-11-15
 
 ### Added
