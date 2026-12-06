@@ -37,7 +37,7 @@ import urllib.request
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.0.8"
+VERSION = "1.0.9"
 
 LOG = logging.getLogger("mistral-gateway")
 
@@ -309,15 +309,6 @@ def normalize_content_chunks(content):
                     if isinstance(item, dict):
                         text_parts.append(item.get("text", ""))
     return "".join(text_parts), ("".join(thinking_parts) or None)
-
-
-def add_thinking_chunk(content, reasoning: str) -> list:
-    """Turn replayed reasoning back into the thinking chunk Mistral reads, the reverse of normalize_content_chunks."""
-    if not isinstance(content, list):
-        content = [{"type": "text", "text": content}] if content else []
-    if any(isinstance(part, dict) and part.get("type") == "thinking" for part in content):
-        return content
-    return [{"type": "thinking", "thinking": [{"type": "text", "text": reasoning}]}, *content]
 
 
 def add_thinking_chunk(content, reasoning: str) -> list:
@@ -762,10 +753,6 @@ class Handler(BaseHTTPRequestHandler):
         messages = chat_request.get("messages")
         if isinstance(messages, list):
             for message in messages:
-                reasoning = message.get("reasoning_content") if isinstance(message, dict) else None
-                if reasoning and isinstance(reasoning, str) and message.get("tool_calls"):
-                    # Mistral only reads replayed reasoning as a thinking chunk, and only on tool-call turns.
-                    message["content"] = add_thinking_chunk(message.get("content"), reasoning)
                 reasoning = message.get("reasoning_content") if isinstance(message, dict) else None
                 if reasoning and isinstance(reasoning, str) and message.get("tool_calls"):
                     # Mistral only reads replayed reasoning as a thinking chunk, and only on tool-call turns.

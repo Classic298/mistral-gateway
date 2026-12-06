@@ -8,6 +8,16 @@ Changelog conventions:
 
 # Changelog
 
+## [1.0.9] - 2026-12-06
+
+### Added
+
+- GLM 5.4 (`zai-glm-5-4`) is listed in the README model table and also answers to `zai-glm-5.4` and `glm-5.4`. It handles tool calls, images and every reasoning level a chat app sends. Mistral does not offer it on Vibe keys, so it only works when you set a Studio key.
+
+### Fixed
+
+- Models remember why they made their earlier tool calls. Coding agents such as OpenCode send the model's reasoning back with each earlier tool call, and the gateway used to drop it because Mistral refuses it in that form. It now goes back to Mistral in the form Mistral reads, so the model keeps its own earlier thinking across steps. Mistral only uses it when the request asks for a reasoning level.
+
 ## [1.0.8] - 2026-12-01
 
 ### Fixed
@@ -91,6 +101,7 @@ Changelog conventions:
 
 - First release: a small local gateway that lets any OpenAI-compatible chat app (Open WebUI, editors, scripts) use the models in your Mistral Vibe subscription. It picks up the key from the official Vibe CLI login, streams answers live, shows reasoning models' thinking separately, handles tool calls, waits politely on rate limits, can fall back to a Mistral AI Studio key, records your daily token usage and only accepts requests from your own machine unless you set a gateway key.
 
+[1.0.9]: https://github.com/Classic298/mistral-gateway/releases/tag/v1.0.9
 [1.0.8]: https://github.com/Classic298/mistral-gateway/releases/tag/v1.0.8
 [1.0.7]: https://github.com/Classic298/mistral-gateway/releases/tag/v1.0.7
 [1.0.6]: https://github.com/Classic298/mistral-gateway/releases/tag/v1.0.6
