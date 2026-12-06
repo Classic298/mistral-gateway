@@ -309,6 +309,15 @@ def normalize_content_chunks(content):
     return "".join(text_parts), ("".join(thinking_parts) or None)
 
 
+def add_thinking_chunk(content, reasoning: str) -> list:
+    """Turn replayed reasoning back into the thinking chunk Mistral reads, the reverse of normalize_content_chunks."""
+    if not isinstance(content, list):
+        content = [{"type": "text", "text": content}] if content else []
+    if any(isinstance(part, dict) and part.get("type") == "thinking" for part in content):
+        return content
+    return [{"type": "thinking", "thinking": [{"type": "text", "text": reasoning}]}, *content]
+
+
 def normalize_stream_event(event: bytes, saw_tool_call: bool = False) -> tuple[bytes, bool]:
     """Rewrite one SSE event: GLM chunk-lists become plain fields, and a
     terminal "stop" after tool-call deltas becomes "tool_calls".
@@ -742,6 +751,10 @@ class Handler(BaseHTTPRequestHandler):
         messages = chat_request.get("messages")
         if isinstance(messages, list):
             for message in messages:
+                reasoning = message.get("reasoning_content") if isinstance(message, dict) else None
+                if reasoning and isinstance(reasoning, str) and message.get("tool_calls"):
+                    # Mistral only reads replayed reasoning as a thinking chunk, and only on tool-call turns.
+                    message["content"] = add_thinking_chunk(message.get("content"), reasoning)
                 # Replies carry these fields, and Mistral 422s when a client sends a reply back as it came.
                 for field in ("reasoning_content", "index"):
                     if isinstance(message, dict) and field in message:
